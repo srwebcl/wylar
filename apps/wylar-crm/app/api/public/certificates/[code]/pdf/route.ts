@@ -62,8 +62,12 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
             ...headers,
             'Content-Type': 'application/pdf',
             'Content-Disposition': `inline; filename="certificado-${certificate.code}.pdf"`,
-            // Caché corta: si se revoca, deja de servirse en pocos minutos.
-            'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=60',
+            // Caché muy corta: un certificado recién emitido se suele editar
+            // (p. ej. agregar la vigencia) a los pocos segundos/minutos, y
+            // este es un documento oficial — la frescura importa más que
+            // ahorrarse una invocación. Si se revoca, también deja de
+            // servirse rápido.
+            'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=30',
         },
     });
 }
